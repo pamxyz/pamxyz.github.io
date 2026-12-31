@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAM — Protección Animal México | Llaves Cúbicas & WebAR</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Space Grotesk', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        pam: {
+                            bg: '#050a0f',
+                            card: 'rgba(11, 20, 29, 0.65)',
+                            emerald: '#ED2100',
+                            cyan: '#00d9f5',
+                            amber: '#ffb800',
+                            border: 'rgba(255, 255, 255, 0.08)'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Base & Custom Scrollbar */
+        body {
+            background-color: #050a0f;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050a0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 245, 160, 0.25);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 245, 160, 0.5);
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: rgba(10, 19, 28, 0.62);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+        }
+        .glass-panel-hover {
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .glass-panel-hover:hover {
+            border-color: rgba(0, 245, 160, 0.35);
+            transform: translateY(-4px);
+            box-shadow: 0 16px 40px -10px rgba(0, 245, 160, 0.12);
+        }
+
+        /* Subtle Ambient Glows */
+        .glow-emerald { box-shadow: 0 0 25px rgba(0, 245, 160, 0.25); }
+        .glow-cyan { box-shadow: 0 0 25px rgba(0, 217, 245, 0.25); }
+        .glow-amber { box-shadow: 0 0 25px rgba(255, 184, 0, 0.25); }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #00f5a0 0%, #00d9f5 55%, #ffb800 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Interactive 3D Wooden Cube CSS */
+        .cube-scene {
+            width: 120px;
+            height: 120px;
+            perspective: 600px;
+            margin: 0 auto;
+        }
+        .cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: cubeSpin 14s infinite linear;
+            transition: animation-play-state 0.3s ease;
+        }
+        .key-card:hover .cube {
+            animation-duration: 5s;
+        }
+        .cube-face {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(66, 44, 24, 0.92) 0%, rgba(38, 25, 14, 0.95) 100%);
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.65);
+            backface-visibility: visible;
+        }
+        .cube-face.emerald-edge { border-color: rgba(0, 245, 160, 0.65); box-shadow: inset 0 0 18px rgba(0, 245, 160, 0.15); }
+        .cube-face.amber-edge { border-color: rgba(255, 184, 0, 0.65); box-shadow: inset 0 0 18px rgba(255, 184, 0, 0.15); }
+        .cube-face.cyan-edge { border-color: rgba(0, 217, 245, 0.65); box-shadow: inset 0 0 18px rgba(0, 217, 245, 0.15); }
+
+        .cube-face-front  { transform: rotateY(  0deg) translateZ(60px); }
+        .cube-face-right  { transform: rotateY( 90deg) translateZ(60px); }
+        .cube-face-back   { transform: rotateY(180deg) translateZ(60px); }
+        .cube-face-left   { transform: rotateY(-90deg) translateZ(60px); }
+        .cube-face-top    { transform: rotateX( 90deg) translateZ(60px); }
+        .cube-face-bottom { transform: rotateX(-90deg) translateZ(60px); }
+
+        @keyframes cubeSpin {
+            0%   { transform: rotateX(-22deg) rotateY(0deg); }
+            100% { transform: rotateX(-22deg) rotateY(360deg); }
+        }
+
+        /* AR Scanner Laser Line */
+        @keyframes scanLine {
+            0% { top: 6%; opacity: 0.2; }
+            50% { top: 92%; opacity: 1; }
+            100% { top: 6%; opacity: 0.2; }
+        }
+        .ar-scan-line {
+            position: absolute;
+            left: 5%;
+            right: 5%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00f5a0, transparent);
+            box-shadow: 0 0 12px #00f5a0;
+            animation: scanLine 2.4s ease-in-out infinite;
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: all 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Pulsing Map Nodes */
+        @keyframes pulseRing {
+            0% { r: 6; opacity: 0.9; }
+            100% { r: 22; opacity: 0; }
+        }
+        .node-pulse {
+            animation: pulseRing 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-pam-emerald/30 selection:text-pam-emerald">
+
+    <!-- Background Interactive Particle Canvas -->
+    <canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-60"></canvas>
+
+    <!-- Fixed Glass Navigation -->
+    <header class="fixed top-0 inset-x-0 z-40 transition-all duration-300 border-b border-white/5 bg-[#050a0f]/75 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="#hero" class="flex items-center gap-3 group">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-pam-emerald/20 to-pam-cyan/20 border border-pam-emerald/40 flex items-center justify-center group-hover:glow-emerald transition-all">
+                    <span class="font-display font-bold text-pam-emerald text-sm tracking-tighter">PAM</span>
+                </div>
+                <div class="hidden sm:flex flex-col leading-none">
+                    <span class="font-display font-semibold text-white text-sm tracking-wide">Protección Animal México</span>
+                    <span class="font-mono text-[10px] text-pam-emerald/80 tracking-widest uppercase">Sistema Phygital WebAR</span>
+                </div>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+                <a href="#llaves" class="hover:text-pam-emerald transition-colors">3 Llaves Cúbicas</a>
+                <a href="#ruta" class="hover:text-pam-cyan transition-colors">Hoja de Ruta</a>
+                <a href="#mapa" class="hover:text-pam-amber transition-colors">Mapa AR</a>
+                <a href="#innovacion" class="hover:text-pam-emerald transition-colors">Laboratorio</a>
+            </nav>
+
+            <a href="#llaves" class="px-4 py-2 rounded-lg text-xs font-mono font-semibold bg-pam-emerald/10 border border-pam-emerald/40 text-pam-emerald hover:bg-pam-emerald hover:text-[#050a0f] transition-all">
+                EXPLORAR SISTEMA
+            </a>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+
+        <!-- 1. HERO SECTION -->
+        <section id="hero" class="relative min-h-screen flex items-center pt-20 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden">
+            <!-- Subtle Background Radial Gradients -->
+            <div class="absolute top-1/4 -left-32 w-96 h-96 bg-pam-emerald/10 rounded-full blur-[120px] pointer-events-none"></div>
+            <div class="absolute bottom-1/4 -right-32 w-96 h-96 bg-pam-cyan/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto w-full grid lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-7 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full glass-panel border border-pam-emerald/30 text-xs font-mono text-pam-emerald">
+                        <span class="w-2 h-2 rounded-full bg-pam-emerald animate-ping"></span>
+                        <span>PROYECTO DE PRESERVACIÓN ACTIVA • MÉXICO</span>
+                    </div>
+
+                    <h1 class="font-display font-bold text-4xl sm:text-6xl lg:text-7xl tracking-tight leading-[1.06] text-white">
+                        PAM — <br class="hidden sm:block">
+                        <span class="text-gradient">Protección Animal México</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-light">
+                        Un ecosistema bio-tecnológico que conecta <strong class="text-white font-medium">tres llaves cúbicas de madera</strong> con <strong class="text-pam-cyan font-medium">Realidad Aumentada Web</strong> sin aplicaciones. Cada cubo es una llave física que desbloquea la ficha ecológica, el proyecto de preservación y el mapa interactivo del <span class="text-pam-emerald">Jaguar</span>, la <span class="text-pam-amber">Guacamaya Roja</span> y la <span class="text-pam-cyan">Tortuga Laúd</span>.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#llaves" class="w-full sm:w-auto px-7 py-3.5 rounded-xl font-display font-semibold text-sm bg-pam-emerald text-[#050a0f] hover:bg-[#19ffaf] shadow-[0_0_25px_rgba(0,245,160,0.35)] hover:shadow-[0_0_35px_rgba(0,245,160,0.55)] transition-all flex items-center justify-center gap-2">
+                            <span>Explorar las 3 Llaves</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                        </a>
+                        <a href="#ruta" class="w-full sm:w-auto px-7 py-3.5 rounded-xl font-display font-semibold text-sm glass-panel border border-white/15 text-white hover:border-pam-cyan/60 hover:text-pam-cyan transition-all flex items-center justify-center gap-2">
+                            <span>Ver Hoja de Ruta</span>
+                        </a>
+                    </div>
+
+                    <!-- Mini Key Metrics -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 max-w-lg mx-auto lg:mx-0 border-t border-white/10">
+                        <div>
+                            <div class="font-display font-bold text-2xl text-white">03</div>
+                            <div class="font-mono text-[10px] sm:text-xs text-slate-400 uppercase tracking-wider">Llaves Cúbicas</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-2xl text-pam-emerald">WebAR</div>
+                            <div class="font-mono text-[10px] sm:text-xs text-slate-400 uppercase tracking-wider">Acceso Directo</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-2xl text-pam-cyan">24/7</div>
+                            <div class="font-mono text-[10px] sm:text-xs text-slate-400 uppercase tracking-wider">Mapa Interactivo</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero Right Visual: Holographic AR Cube Preview -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="relative w-full max-w-sm aspect-square glass-panel rounded-3xl p-8 flex flex-col items-center justify-center border border-pam-emerald/25 overflow-hidden">
+                        <div class="ar-scan-line"></div>
+                        <div class="absolute top-4 left-4 font-mono text-[10px] text-pam-emerald/80 tracking-widest">SYS.TRACKING // ACTIVE</div>
+                        <div class="absolute bottom-4 right-4 font-mono text-[10px] text-pam-cyan/80 tracking-widest">3D_KEY_ID: #MX-01</div>
+
+                        <!-- 3D Rotating Hero Cube -->
+                        <div class="cube-scene mb-8 scale-110">
+                            <div class="cube">
+                                <div class="cube-face emerald-edge cube-face-front">
+                                    <span class="font-mono text-[10px] text-pam-emerald">LLAVE 01</span>
+                                    <span class="font-display font-bold text-sm text-white mt-1">JAGUAR</span>
+                                </div>
+                                <div class="cube-face amber-edge cube-face-right">
+                                    <span class="font-mono text-[10px] text-pam-amber">LLAVE 02</span>
+                                    <span class="font-display font-bold text-xs text-white mt-1">GUACAMAYA</span>
+                                </div>
+                                <div class="cube-face cyan-edge cube-face-back">
+                                    <span class="font-mono text-[10px] text-pam-cyan">LLAVE 03</span>
+                                    <span class="font-display font-bold text-xs text-white mt-1">TORTUGA</span>
+                                </div>
+                                <div class="cube-face emerald-edge cube-face-left">
+                                    <span class="font-mono text-[10px] text-pam-emerald">PAM AR</span>
+                                    <span class="font-display font-bold text-xs text-white mt-1">MÉXICO</span>
+                                </div>
+                                <div class="cube-face cyan-edge cube-face-top">
+                                    <svg class="w-8 h-8 text-pam-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                                </div>
+                                <div class="cube-face amber-edge cube-face-bottom">
+                                    <span class="font-mono text-[10px] text-slate-300">NOM-059</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <p class="font-mono text-xs text-slate-300">Escaneo Óptico de Caras de Madera</p>
+                            <p class="font-mono text-[10px] text-pam-emerald mt-1">Sin descargas • Compatible con iOS & Android</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. LAS TRES LLAVES CÚBICAS (INTERACTIVO) -->
+        <section id="llaves" class="py-24 px-4 sm:px-6 lg:px-8 relative">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+                    <span class="font-mono text-xs text-pam-emerald tracking-widest uppercase">Acceso Phygital</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-5xl text-white mt-2">Las Tres Llaves Cúbicas</h2>
+                    <p class="text-slate-400 mt-4 text-sm sm:text-base">
+                        Cada llave es un cubo de madera con marcadores geométricos únicos. Haz clic en cualquiera para abrir su ficha técnica y simular el acceso WebAR.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Llave 01: Jaguar -->
+                    <article onclick="openSpeciesModal('jaguar')" class="key-card cursor-pointer glass-panel glass-panel-hover rounded-3xl p-7 flex flex-col justify-between relative overflow-hidden reveal">
+                        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-pam-emerald to-transparent opacity-70"></div>
+                        <div>
+                            <div class="flex items-center justify-between mb-6">
+                                <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-pam-emerald/10 border border-pam-emerald/30 text-pam-emerald">LLAVE 01</span>
+                                <span class="font-mono text-[11px] text-slate-400">NOM-059 • P</span>
+                            </div>
+
+                            <!-- CSS 3D Cube -->
+                            <div class="cube-scene my-8">
+                                <div class="cube">
+                                    <div class="cube-face emerald-edge cube-face-front">
+                                        <svg class="w-9 h-9 text-pam-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                                        <span class="font-mono text-[9px] text-pam-emerald mt-1">PANTHERA</span>
+                                    </div>
+                                    <div class="cube-face emerald-edge cube-face-right"><span class="font-mono text-xs text-white font-bold">01</span></div>
+                                    <div class="cube-face emerald-edge cube-face-back"><span class="font-mono text-[10px] text-pam-emerald">SELVA</span></div>
+                                    <div class="cube-face emerald-edge cube-face-left"><span class="font-mono text-xs text-white font-bold">PAM</span></div>
+                                    <div class="cube-face emerald-edge cube-face-top"><span class="font-mono text-[10px] text-slate-300">AR-KEY</span></div>
+                                    <div class="cube-face emerald-edge cube-face-bottom"><span class="font-mono text-[10px] text-pam-emerald">MX</span></div>
+                                </div>
+                            </div>
+
+                            <h3 class="font-display font-bold text-2xl text-white mt-4">Jaguar</h3>
+                            <p class="font-mono text-xs text-pam-emerald italic mb-3">Panthera onca</p>
+                            <p class="text-sm text-slate-300 leading-relaxed">
+                                <strong class="text-white">Estatus:</strong> En peligro de extinción (NOM-059).<br>
+                                <strong class="text-white">Hábitat:</strong> Selvas y corredores biológicos de México.
+                            </p>
+                        </div>
+
+                        <button class="mt-6 w-full py-2.5 rounded-xl font-mono text-xs font-semibold bg-pam-emerald/10 border border-pam-emerald/40 text-pam-emerald group-hover:bg-pam-emerald group-hover:text-[#050a0f] transition-all">
+                            ABRIR FICHA & WEBAR →
+                        </button>
+                    </article>
+
+                    <!-- Llave 02: Guacamaya Roja -->
+                    <article onclick="openSpeciesModal('guacamaya')" class="key-card cursor-pointer glass-panel glass-panel-hover rounded-3xl p-7 flex flex-col justify-between relative overflow-hidden reveal" style="transition-delay: 120ms;">
+                        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-pam-amber to-transparent opacity-70"></div>
+                        <div>
+                            <div class="flex items-center justify-between mb-6">
+                                <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-pam-amber/10 border border-pam-amber/30 text-pam-amber">LLAVE 02</span>
+                                <span class="font-mono text-[11px] text-slate-400">NOM-059 • P</span>
+                            </div>
+
+                            <!-- CSS 3D Cube -->
+                            <div class="cube-scene my-8">
+                                <div class="cube" style="animation-delay: -3s;">
+                                    <div class="cube-face amber-edge cube-face-front">
+                                        <svg class="w-9 h-9 text-pam-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                                        <span class="font-mono text-[9px] text-pam-amber mt-1">ARA MACAO</span>
+                                    </div>
+                                    <div class="cube-face amber-edge cube-face-right"><span class="font-mono text-xs text-white font-bold">02</span></div>
+                                    <div class="cube-face amber-edge cube-face-back"><span class="font-mono text-[10px] text-pam-amber">SURESTE</span></div>
+                                    <div class="cube-face amber-edge cube-face-left"><span class="font-mono text-xs text-white font-bold">PAM</span></div>
+                                    <div class="cube-face amber-edge cube-face-top"><span class="font-mono text-[10px] text-slate-300">AR-KEY</span></div>
+                                    <div class="cube-face amber-edge cube-face-bottom"><span class="font-mono text-[10px] text-pam-amber">MX</span></div>
+                                </div>
+                            </div>
+
+                            <h3 class="font-display font-bold text-2xl text-white mt-4">Guacamaya Roja</h3>
+                            <p class="font-mono text-xs text-pam-amber italic mb-3">Ara macao</p>
+                            <p class="text-sm text-slate-300 leading-relaxed">
+                                <strong class="text-white">Estatus:</strong> En peligro de extinción.<br>
+                                <strong class="text-white">Hábitat:</strong> Selvas tropicales del sureste mexicano.
+                            </p>
+                        </div>
+
+                        <button class="mt-6 w-full py-2.5 rounded-xl font-mono text-xs font-semibold bg-pam-amber/10 border border-pam-amber/40 text-pam-amber hover:bg-pam-amber hover:text-[#050a0f] transition-all">
+                            ABRIR FICHA & WEBAR →
+                        </button>
+                    </article>
+
+                    <!-- Llave 03: Tortuga Laúd -->
+                    <article onclick="openSpeciesModal('tortuga')" class="key-card cursor-pointer glass-panel glass-panel-hover rounded-3xl p-7 flex flex-col justify-between relative overflow-hidden reveal" style="transition-delay: 240ms;">
+                        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-pam-cyan to-transparent opacity-70"></div>
+                        <div>
+                            <div class="flex items-center justify-between mb-6">
+                                <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-pam-cyan/10 border border-pam-cyan/30 text-pam-cyan">LLAVE 03</span>
+                                <span class="font-mono text-[11px] text-slate-400">CRÍTICO</span>
+                            </div>
+
+                            <!-- CSS 3D Cube -->
+                            <div class="cube-scene my-8">
+                                <div class="cube" style="animation-delay: -6s;">
+                                    <div class="cube-face cyan-edge cube-face-front">
+                                        <svg class="w-9 h-9 text-pam-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9"/></svg>
+                                        <span class="font-mono text-[9px] text-pam-cyan mt-1">DERMOCHELYS</span>
+                                    </div>
+                                    <div class="cube-face cyan-edge cube-face-right"><span class="font-mono text-xs text-white font-bold">03</span></div>
+                                    <div class="cube-face cyan-edge cube-face-back"><span class="font-mono text-[10px] text-pam-cyan">OCÉANO</span></div>
+                                    <div class="cube-face cyan-edge cube-face-left"><span class="font-mono text-xs text-white font-bold">PAM</span></div>
+                                    <div class="cube-face cyan-edge cube-face-top"><span class="font-mono text-[10px] text-slate-300">AR-KEY</span></div>
+                                    <div class="cube-face cyan-edge cube-face-bottom"><span class="font-mono text-[10px] text-pam-cyan">MX</span></div>
+                                </div>
+                            </div>
+
+                            <h3 class="font-display font-bold text-2xl text-white mt-4">Tortuga Laúd</h3>
+                            <p class="font-mono text-xs text-pam-cyan italic mb-3">Dermochelys coriacea</p>
+                            <p class="text-sm text-slate-300 leading-relaxed">
+                                <strong class="text-white">Estatus:</strong> En peligro crítico de extinción.<br>
+                                <strong class="text-white">Hábitat:</strong> Playas de anidación del Pacífico y Atlántico.
+                            </p>
+                        </div>
+
+                        <button class="mt-6 w-full py-2.5 rounded-xl font-mono text-xs font-semibold bg-pam-cyan/10 border border-pam-cyan/40 text-pam-cyan hover:bg-pam-cyan hover:text-[#050a0f] transition-all">
+                            ABRIR FICHA & WEBAR →
+                        </button>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. DESCRIPCIÓN PASO A PASO (TIMELINE INTERACTIVO) -->
+        <section id="ruta" class="py-24 px-4 sm:px-6 lg:px-8 relative border-t border-white/5">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+                    <span class="font-mono text-xs text-pam-cyan tracking-widest uppercase">Arquitectura de la Experiencia</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-5xl text-white mt-2">El Proyecto Paso a Paso</h2>
+                    <p class="text-slate-400 mt-4 text-sm sm:text-base">
+                        Desde el objeto tangible de madera hasta la interacción inmersiva en tiempo real sobre el ecosistema mexicano.
+                    </p>
+                </div>
+
+                <div class="relative">
+                    <!-- Vertical glowing line -->
+                    <div class="hidden md:block absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-pam-emerald via-pam-cyan to-pam-amber transform -translate-x-1/2 opacity-40"></div>
+
+                    <div class="space-y-10">
+                        <!-- Paso 01 -->
+                        <div class="relative grid md:grid-cols-2 gap-6 items-center reveal">
+                            <div class="md:text-right md:pr-10">
+                                <div class="glass-panel rounded-2xl p-6 border-l-2 md:border-l-0 md:border-r-2 border-pam-emerald">
+                                    <span class="font-mono text-xs text-pam-emerald">PASO 01</span>
+                                    <h3 class="font-display font-bold text-xl text-white mt-1">El Objeto Físico (La Llave Cúbica)</h3>
+                                    <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                                        Tallado y diseño de cubos de madera con marcadores visuales y caras geométricas únicas que representan a cada especie de forma tangible.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="hidden md:flex items-center justify-center absolute left-1/2 transform -translate-x-1/2 w-10 h-10 rounded-full bg-[#050a0f] border-2 border-pam-emerald text-pam-emerald font-mono text-xs font-bold glow-emerald">01</div>
+                            <div class="hidden md:block"></div>
+                        </div>
+
+                        <!-- Paso 02 -->
+                        <div class="relative grid md:grid-cols-2 gap-6 items-center reveal">
+                            <div class="hidden md:block"></div>
+                            <div class="hidden md:flex items-center justify-center absolute left-1/2 transform -translate-x-1/2 w-10 h-10 rounded-full bg-[#050a0f] border-2 border-pam-cyan text-pam-cyan font-mono text-xs font-bold glow-cyan">02</div>
+                            <div class="md:pl-10">
+                                <div class="glass-panel rounded-2xl p-6 border-l-2 border-pam-cyan">
+                                    <span class="font-mono text-xs text-pam-cyan">PASO 02</span>
+                                    <h3 class="font-display font-bold text-xl text-white mt-1">Escaneo WebAR sin Apps</h3>
+                                    <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                                        Acceso inmediato desde el navegador móvil escaneando el cubo para autenticar la llave y abrir la experiencia sin descargas previas.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 03 -->
+                        <div class="relative grid md:grid-cols-2 gap-6 items-center reveal">
+                            <div class="md:text-right md:pr-10">
+                                <div class="glass-panel rounded-2xl p-6 border-l-2 md:border-l-0 md:border-r-2 border-pam-amber">
+                                    <span class="font-mono text-xs text-pam-amber">PASO 03</span>
+                                    <h3 class="font-display font-bold text-xl text-white mt-1">Ficha Técnica y Preservación</h3>
+                                    <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                                        Despliegue de datos ecológicos, amenazas principales y los esfuerzos activos de conservación asociados a la especie desbloqueada.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="hidden md:flex items-center justify-center absolute left-1/2 transform -translate-x-1/2 w-10 h-10 rounded-full bg-[#050a0f] border-2 border-pam-amber text-pam-amber font-mono text-xs font-bold glow-amber">03</div>
+                            <div class="hidden md:block"></div>
+                        </div>
+
+                        <!-- Paso 04 -->
+                        <div class="relative grid md:grid-cols-2 gap-6 items-center reveal">
+                            <div class="hidden md:block"></div>
+                            <div class="hidden md:flex items-center justify-center absolute left-1/2 transform -translate-x-1/2 w-10 h-10 rounded-full bg-[#050a0f] border-2 border-pam-emerald text-pam-emerald font-mono text-xs font-bold glow-emerald">04</div>
+                            <div class="md:pl-10">
+                                <div class="glass-panel rounded-2xl p-6 border-l-2 border-pam-emerald">
+                                    <span class="font-mono text-xs text-pam-emerald">PASO 04</span>
+                                    <h3 class="font-display font-bold text-xl text-white mt-1">Mapa Interactivo de PAM en AR</h3>
+                                    <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                                        Visualización espacial y georreferenciada con capas interactivas de hábitats, zonas de anidación y corredores biológicos de México.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Paso 05 -->
+                        <div class="relative grid md:grid-cols-2 gap-6 items-center reveal">
+                            <div class="md:text-right md:pr-10">
+                                <div class="glass-panel rounded-2xl p-6 border-l-2 md:border-l-0 md:border-r-2 border-pam-cyan">
+                                    <span class="font-mono text-xs text-pam-cyan">PASO 05</span>
+                                    <h3 class="font-display font-bold text-xl text-white mt-1">Experiencia Interactiva y Gamificación</h3>
+                                    <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                                        Interacción directa con el modelo digital del animal en tiempo real para fomentar la educación ambiental y la acción ciudadana.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="hidden md:flex items-center justify-center absolute left-1/2 transform -translate-x-1/2 w-10 h-10 rounded-full bg-[#050a0f] border-2 border-pam-cyan text-pam-cyan font-mono text-xs font-bold glow-cyan">05</div>
+                            <div class="hidden md:block"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. MAPA INTERACTIVO DE PAM (PROTOTIPO VISUAL SVG) -->
+        <section id="mapa" class="py-24 px-4 sm:px-6 lg:px-8 relative border-t border-white/5">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-6 reveal">
+                    <div>
+                        <span class="font-mono text-xs text-pam-amber tracking-widest uppercase">Prototipo Visual</span>
+                        <h2 class="font-display font-bold text-3xl sm:text-5xl text-white mt-2">Mapa Interactivo de PAM</h2>
+                        <p class="text-slate-400 mt-3 max-w-xl text-sm sm:text-base">
+                            Activa o desactiva las capas por especie y selecciona los nodos pulsantes en el mapa para inspeccionar hábitats clave.
+                        </p>
+                    </div>
+
+                    <!-- Layer Toggles -->
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="toggleMapLayer('jaguar')" id="btn-layer-jaguar" class="px-4 py-2 rounded-xl font-mono text-xs font-semibold border border-pam-emerald bg-pam-emerald/20 text-pam-emerald transition-all flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-pam-emerald"></span> Jaguar
+                        </button>
+                        <button onclick="toggleMapLayer('guacamaya')" id="btn-layer-guacamaya" class="px-4 py-2 rounded-xl font-mono text-xs font-semibold border border-pam-amber bg-pam-amber/20 text-pam-amber transition-all flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-pam-amber"></span> Guacamaya Roja
+                        </button>
+                        <button onclick="toggleMapLayer('tortuga')" id="btn-layer-tortuga" class="px-4 py-2 rounded-xl font-mono text-xs font-semibold border border-pam-cyan bg-pam-cyan/20 text-pam-cyan transition-all flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-pam-cyan"></span> Tortuga Laúd
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-12 gap-8 items-stretch reveal">
+                    <!-- SVG Map Container -->
+                    <div class="lg:col-span-8 glass-panel rounded-3xl p-4 sm:p-6 relative overflow-hidden min-h-[380px] flex items-center justify-center">
+                        <!-- Grid Overlay -->
+                        <div class="absolute inset-0 opacity-15 pointer-events-none" style="background-image: linear-gradient(rgba(0,245,160,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(0,245,160,0.3) 1px, transparent 1px); background-size: 36px 36px;"></div>
+
+                        <svg viewBox="0 0 800 480" class="w-full h-auto max-h-[460px] relative z-10">
+                            <!-- Stylized Mexico Silhouette -->
+                            <path d="M 90,70 L 140,70 L 170,130 L 195,180 L 180,190 L 145,125 L 125,95 L 105,120 L 115,150 L 90,120 Z" fill="rgba(16, 36, 48, 0.8)" stroke="rgba(0, 217, 245, 0.35)" stroke-width="1.5"/>
+                            <path d="M 185,90 L 340,95 L 395,150 L 445,205 L 495,260 L 535,305 L 590,325 L 650,285 L 690,280 L 710,320 L 665,360 L 610,355 L 580,385 L 520,395 L 465,365 L 415,345 L 350,310 L 295,270 L 245,215 L 210,160 Z" fill="rgba(16, 36, 48, 0.85)" stroke="rgba(0, 245, 160, 0.45)" stroke-width="1.5"/>
+
+                            <!-- Connection Corridors (Subtle Dashed Lines) -->
+                            <path d="M 555,340 Q 615,325 660,310" fill="none" stroke="rgba(0,245,160,0.35)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                            <path d="M 480,355 Q 530,365 560,340" fill="none" stroke="rgba(0,217,245,0.35)" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+                            <!-- Map Nodes: Jaguar (Emerald) -->
+                            <g class="map-layer-jaguar cursor-pointer" onclick="selectNode('yucatan')">
+                                <circle cx="660" cy="305" r="8" fill="none" stroke="#00f5a0" stroke-width="2" class="node-pulse"/>
+                                <circle cx="660" cy="305" r="7" fill="#00f5a0"/>
+                                <text x="673" y="309" fill="#e2e8f0" font-family="JetBrains Mono" font-size="11">Calakmul / Yucatán</text>
+                            </g>
+                            <g class="map-layer-jaguar cursor-pointer" onclick="selectNode('sierra_norte')">
+                                <circle cx="515" cy="335" r="8" fill="none" stroke="#00f5a0" stroke-width="2" class="node-pulse"/>
+                                <circle cx="515" cy="335" r="7" fill="#00f5a0"/>
+                                <text x="410" y="315" fill="#e2e8f0" font-family="JetBrains Mono" font-size="11">Corredor Oaxaca</text>
+                            </g>
+
+                            <!-- Map Nodes: Guacamaya Roja (Amber) -->
+                            <g class="map-layer-guacamaya cursor-pointer" onclick="selectNode('lacandona')">
+                                <circle cx="595" cy="355" r="8" fill="none" stroke="#ffb800" stroke-width="2" class="node-pulse"/>
+                                <circle cx="595" cy="355" r="7" fill="#ffb800"/>
+                                <text x="605" y="375" fill="#e2e8f0" font-family="JetBrains Mono" font-size="11">Selva Lacandona</text>
+                            </g>
+                            <g class="map-layer-guacamaya cursor-pointer" onclick="selectNode('chimalapas')">
+                                <circle cx="540" cy="360" r="8" fill="none" stroke="#ffb800" stroke-width="2" class="node-pulse"/>
+                                <circle cx="540" cy="360" r="7" fill="#ffb800"/>
+                                <text x="440" y="388" fill="#e2e8f0" font-family="JetBrains Mono" font-size="11">Los Chimalapas</text>
+                            </g>
+
+                            <!-- Map Nodes: Tortuga Laúd (Cyan) -->
+                            <g class="map-layer-tortuga cursor-pointer" onclick="selectNode('oaxaca_costa')">
+                                <circle cx="480" cy="365" r="8" fill="none" stroke="#00d9f5" stroke-width="2" class="node-pulse"/>
+                                <circle cx="480" cy="365" r="7" fill="#00d9f5"/>
+                                <text x="365" y="365" fill="#e2e8f0" font-family="JetBrains Mono" font-size="11">Costa de Oaxaca</text>
+                            </g>
+                            <g class="map-layer-tortuga cursor-pointer" onclick="selectNode('michoacan')">
+                                <circle cx="360" cy="308" r="8" fill="none" stroke="#00d9f5" stroke-width="2" class="node-pulse"/>
+                                <circle cx="360" cy="308" r="7" fill="#00d9f5"/>
+                                <text x="235" y="312" fill="#e2e8f0" font-family="JetBrains Mono" font-size="11">Pacífico / Michoacán</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Node Info Inspector Panel -->
+                    <div class="lg:col-span-4 glass-panel rounded-3xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="font-mono text-[11px] text-slate-400 uppercase">Inspector de Nodo</span>
+                                <span id="node-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-pam-emerald/15 border border-pam-emerald/40 text-pam-emerald">JAGUAR</span>
+                            </div>
+                            <h3 id="node-title" class="font-display font-bold text-2xl text-white">Reserva de Calakmul y Península</h3>
+                            <p id="node-coords" class="font-mono text-xs text-pam-emerald mt-1 mb-4">18.1054° N, 89.8108° W</p>
+                            <p id="node-desc" class="text-sm text-slate-300 leading-relaxed">
+                                Uno de los mayores bastiones del Jaguar en Mesoamérica. La Llave 01 desbloquea datos del corredor biológico y el estado actual de conectividad de la selva.
+                            </p>
+                        </div>
+
+                        <div class="mt-6 pt-5 border-t border-white/10">
+                            <div class="flex justify-between items-center text-xs font-mono text-slate-400 mb-2">
+                                <span>PRIORIDAD DE CONSERVACIÓN</span>
+                                <span id="node-priority" class="text-pam-emerald font-bold">ALTA</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                                <div id="node-bar" class="h-full bg-pam-emerald transition-all duration-500" style="width: 90%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. LABORATORIO DE INNOVACIÓN PAM (CONCEPTOS NUEVOS) -->
+        <section id="innovacion" class="py-24 px-4 sm:px-6 lg:px-8 relative border-t border-white/5">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+                    <span class="font-mono text-xs text-pam-emerald tracking-widest uppercase">Laboratorio de Innovación PAM</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-5xl text-white mt-2">Conceptos Nuevos para Análisis</h2>
+                    <p class="text-slate-400 mt-4 text-sm sm:text-base">
+                        Propuestas estratégicas para escalar el impacto tecnológico, ecológico y comunitario del proyecto PAM.
+                    </p>
+                </div>
+
+                <!-- Category Filters -->
+                <div class="flex flex-wrap justify-center gap-3 mb-12 reveal">
+                    <button onclick="filterConcepts('all')" class="filter-btn active px-5 py-2 rounded-xl font-mono text-xs font-semibold bg-pam-emerald text-[#050a0f] border border-pam-emerald transition-all">Todos</button>
+                    <button onclick="filterConcepts('tecnologia')" class="filter-btn px-5 py-2 rounded-xl font-mono text-xs font-semibold glass-panel text-slate-300 hover:border-pam-cyan hover:text-pam-cyan transition-all">Tecnología</button>
+                    <button onclick="filterConcepts('conservacion')" class="filter-btn px-5 py-2 rounded-xl font-mono text-xs font-semibold glass-panel text-slate-300 hover:border-pam-emerald hover:text-pam-emerald transition-all">Conservación</button>
+                    <button onclick="filterConcepts('comunidad')" class="filter-btn px-5 py-2 rounded-xl font-mono text-xs font-semibold glass-panel text-slate-300 hover:border-pam-amber hover:text-pam-amber transition-all">Comunidad / Negocio</button>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="concepts-grid">
+                    <!-- Concept 1 -->
+                    <div data-category="tecnologia" class="concept-card glass-panel glass-panel-hover rounded-2xl p-6 reveal">
+                        <span class="font-mono text-[10px] px-2.5 py-1 rounded bg-pam-cyan/10 border border-pam-cyan/30 text-pam-cyan">TECNOLOGÍA</span>
+                        <h3 class="font-display font-bold text-xl text-white mt-4">Phygital Twin</h3>
+                        <p class="text-xs font-mono text-slate-400 mb-2">Gemelo Físico-Digital</p>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Cada llave cúbica de madera queda vinculada a un registro único digital, permitiendo trazabilidad transparente de su impacto y autenticidad.
+                        </p>
+                    </div>
+
+                    <!-- Concept 2 -->
+                    <div data-category="conservacion" class="concept-card glass-panel glass-panel-hover rounded-2xl p-6 reveal">
+                        <span class="font-mono text-[10px] px-2.5 py-1 rounded bg-pam-emerald/10 border border-pam-emerald/30 text-pam-emerald">CONSERVACIÓN</span>
+                        <h3 class="font-display font-bold text-xl text-white mt-4">Bio-Telemetría Ciudadana</h3>
+                        <p class="text-xs font-mono text-slate-400 mb-2">Red de Monitoreo</p>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Integración de reportes comunitarios y avistamientos verificados directamente como capas dinámicas dentro del mapa de PAM.
+                        </p>
+                    </div>
+
+                    <!-- Concept 3 -->
+                    <div data-category="comunidad" class="concept-card glass-panel glass-panel-hover rounded-2xl p-6 reveal">
+                        <span class="font-mono text-[10px] px-2.5 py-1 rounded bg-pam-amber/10 border border-pam-amber/30 text-pam-amber">COMUNIDAD / NEGOCIO</span>
+                        <h3 class="font-display font-bold text-xl text-white mt-4">Micro-mecenazgo Gamificado</h3>
+                        <p class="text-xs font-mono text-slate-400 mb-2">Insignias de Impacto</p>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Desbloqueo de niveles o insignias digitales al apoyar acciones locales de conservación mediante el uso y adquisición de las llaves cúbicas.
+                        </p>
+                    </div>
+
+                    <!-- Concept 4 -->
+                    <div data-category="tecnologia" class="concept-card glass-panel glass-panel-hover rounded-2xl p-6 reveal">
+                        <span class="font-mono text-[10px] px-2.5 py-1 rounded bg-pam-cyan/10 border border-pam-cyan/30 text-pam-cyan">TECNOLOGÍA</span>
+                        <h3 class="font-display font-bold text-xl text-white mt-4">Edge WebAR Offline</h3>
+                        <p class="text-xs font-mono text-slate-400 mb-2">Conectividad Limitada</p>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Funcionamiento ligero con caché local para zonas rurales, selvas o playas de anidación con acceso intermitente a internet.
+                        </p>
+                    </div>
+
+                    <!-- Concept 5 -->
+                    <div data-category="conservacion" class="concept-card glass-panel glass-panel-hover rounded-2xl p-6 reveal">
+                        <span class="font-mono text-[10px] px-2.5 py-1 rounded bg-pam-emerald/10 border border-pam-emerald/30 text-pam-emerald">CONSERVACIÓN</span>
+                        <h3 class="font-display font-bold text-xl text-white mt-4">Audio-Inmersión Bioacústica</h3>
+                        <p class="text-xs font-mono text-slate-400 mb-2">Paisajes Sonoros</p>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Paisajes sonoros reales de selvas tropicales y playas de anidación activados al girar y escanear cada cara del cubo de madera.
+                        </p>
+                    </div>
+
+                    <!-- Concept 6 -->
+                    <div data-category="comunidad" class="concept-card glass-panel glass-panel-hover rounded-2xl p-6 reveal">
+                        <span class="font-mono text-[10px] px-2.5 py-1 rounded bg-pam-amber/10 border border-pam-amber/30 text-pam-amber">COMUNIDAD / NEGOCIO</span>
+                        <h3 class="font-display font-bold text-xl text-white mt-4">Alianzas Educativas (PAM Labs)</h3>
+                        <p class="text-xs font-mono text-slate-400 mb-2">Kits Escolares y Museos</p>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Sets de tres llaves cúbicas diseñados para escuelas, museos y talleres de educación ambiental interactiva en todo México.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 6. FOOTER MINIMALISTA -->
+    <footer class="border-t border-white/10 py-12 px-4 sm:px-6 lg:px-8 relative z-10 bg-[#04080c]">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+            <div>
+                <div class="font-display font-bold text-lg text-white">PAM — Protección Animal México</div>
+                <p class="text-xs text-slate-400 mt-1 max-w-md">
+                    Preservación de especies en peligro de extinción mediante tres llaves cúbicas de madera y Realidad Aumentada Web.
+                </p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-6 text-xs font-mono text-slate-400">
+                <a href="#hero" class="hover:text-pam-emerald transition-colors">Inicio</a>
+                <a href="#llaves" class="hover:text-pam-emerald transition-colors">3 Llaves</a>
+                <a href="#ruta" class="hover:text-pam-cyan transition-colors">Hoja de Ruta</a>
+                <a href="#mapa" class="hover:text-pam-amber transition-colors">Mapa AR</a>
+                <a href="#innovacion" class="hover:text-pam-emerald transition-colors">Laboratorio</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL DE FICHA TÉCNICA & SIMULACIÓN WEBAR -->
+    <div id="species-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 sm:p-8 border border-white/15 relative overflow-hidden">
+            <button onclick="closeSpeciesModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white transition-all">
+                ✕
+            </button>
+
+            <div class="grid sm:grid-cols-2 gap-6 items-center">
+                <!-- AR Simulation Box -->
+                <div class="relative rounded-2xl bg-[#03070b] border border-pam-emerald/30 h-56 flex flex-col items-center justify-center overflow-hidden p-4">
+                    <div class="ar-scan-line"></div>
+                    <span id="modal-key-tag" class="font-mono text-[10px] text-pam-emerald mb-2">WEBAR // SIMULACIÓN</span>
+                    <div class="w-20 h-20 rounded-xl border-2 border-dashed border-pam-emerald/60 flex items-center justify-center animate-pulse">
+                        <span class="font-display font-bold text-white text-xs text-center" id="modal-ar-label">3D AR</span>
+                    </div>
+                    <span class="font-mono text-[10px] text-slate-400 mt-3 text-center">Apunta tu cámara a la llave cúbica de madera</span>
+                </div>
+
+                <!-- Technical Details -->
+                <div>
+                    <span id="modal-status" class="font-mono text-[10px] px-2.5 py-1 rounded bg-pam-emerald/15 border border-pam-emerald/40 text-pam-emerald">EN PELIGRO DE EXTINCIÓN</span>
+                    <h3 id="modal-title" class="font-display font-bold text-3xl text-white mt-3">Jaguar</h3>
+                    <p id="modal-sci" class="font-mono text-xs text-pam-emerald italic mb-3">Panthera onca</p>
+
+                    <div class="space-y-3 text-sm text-slate-300">
+                        <div>
+                            <strong class="text-white block font-mono text-xs">HÁBITAT:</strong>
+                            <span id="modal-habitat">Selvas y corredores biológicos de México.</span>
+                        </div>
+                        <div>
+                            <strong class="text-white block font-mono text-xs">AMENAZAS PRINCIPALES:</strong>
+                            <span id="modal-threats">Pérdida y fragmentación de hábitat, conflicto humano-fauna y cacería furtiva.</span>
+                        </div>
+                        <div>
+                            <strong class="text-white block font-mono text-xs">ACCIÓN PAM:</strong>
+                            <span id="modal-action">Monitoreo espacial y difusión interactiva de corredores biológicos.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PURE JAVASCRIPT INTERACTIVITY -->
+    <script>
+        /* 1. Background Ambient Particle Canvas */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        for (let i = 0; i < 48; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 1.8 + 0.6,
+                vx: (Math.random() - 0.5) * 0.3,
+                vy: (Math.random() - 0.5) * 0.3,
+                color: i % 3 === 0 ? '#00f5a0' : (i % 3 === 1 ? '#00d9f5' : '#ffb800')
+            });
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = 0.35;
+                ctx.fill();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        /* 2. Scroll Reveal Observer */
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        /* 3. Species Modal Data & Controls */
+        const speciesData = {
+            jaguar: {
+                keyTag: 'LLAVE 01 // WEBAR',
+                arLabel: 'JAGUAR 3D',
+                title: 'Jaguar',
+                sci: 'Panthera onca',
+                status: 'En peligro de extinción (NOM-059)',
+                habitat: 'Selvas y corredores biológicos de México.',
+                threats: 'Fragmentación del hábitat, deforestación y cacería furtiva.',
+                action: 'Sensibilización interactiva y mapeo de corredores biológicos clave.'
+            },
+            guacamaya: {
+                keyTag: 'LLAVE 02 // WEBAR',
+                arLabel: 'GUACAMAYA 3D',
+                title: 'Guacamaya Roja',
+                sci: 'Ara macao',
+                status: 'En peligro de extinción',
+                habitat: 'Selvas tropicales del sureste mexicano.',
+                threats: 'Tráfico ilegal de fauna silvestre y pérdida de árboles de anidación.',
+                action: 'Visualización de rutas de vuelo y zonas prioritarias de reforestación.'
+            },
+            tortuga: {
+                keyTag: 'LLAVE 03 // WEBAR',
+                arLabel: 'TORTUGA 3D',
+                title: 'Tortuga Laúd',
+                sci: 'Dermochelys coriacea',
+                status: 'En peligro crítico de extinción',
+                habitat: 'Playas de anidación del Pacífico y Atlántico.',
+                threats: 'Saqueo de nidos, pesca incidental y contaminación plástica marina.',
+                action: 'Seguimiento espacial de playas de desove y rutas migratorias oceánicas.'
+            }
+        };
+
+        function openSpeciesModal(key) {
+            const d = speciesData[key];
+            document.getElementById('modal-key-tag').textContent = d.keyTag;
+            document.getElementById('modal-ar-label').textContent = d.arLabel;
+            document.getElementById('modal-title').textContent = d.title;
+            document.getElementById('modal-sci').textContent = d.sci;
+            document.getElementById('modal-status').textContent = d.status;
+            document.getElementById('modal-habitat').textContent = d.habitat;
+            document.getElementById('modal-threats').textContent = d.threats;
+            document.getElementById('modal-action').textContent = d.action;
+
+            const modal = document.getElementById('species-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSpeciesModal() {
+            const modal = document.getElementById('species-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('species-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'species-modal') closeSpeciesModal();
+        });
+
+        /* 4. Interactive Map Layer Toggles & Node Inspector */
+        const activeLayers = { jaguar: true, guacamaya: true, tortuga: true };
+        function toggleMapLayer(layer) {
+            activeLayers[layer] = !activeLayers[layer];
+            document.querySelectorAll(`.map-layer-${layer}`).forEach(el => {
+                el.style.display = activeLayers[layer] ? 'block' : 'none';
+            });
+            const btn = document.getElementById(`btn-layer-${layer}`);
+            btn.style.opacity = activeLayers[layer] ? '1' : '0.35';
+        }
+
+        const nodeInfo = {
+            yucatan: {
+                badge: 'JAGUAR', title: 'Reserva de Calakmul y Península',
+                coords: '18.1054° N, 89.8108° W',
+                desc: 'Uno de los mayores bastiones del Jaguar en Mesoamérica. La Llave 01 desbloquea datos del corredor biológico y conectividad selvática.',
+                priority: 'ALTA', width: '90%'
+            },
+            sierra_norte: {
+                badge: 'JAGUAR', title: 'Corredor Biológico Oaxaca',
+                coords: '17.1800° N, 96.4500° W',
+                desc: 'Zona de transición ecológica esencial para el desplazamiento y diversidad genética del Jaguar en el sur de México.',
+                priority: 'ALTA', width: '85%'
+            },
+            lacandona: {
+                badge: 'GUACAMAYA', title: 'Selva Lacandona, Chiapas',
+                coords: '16.5167° N, 90.9333° W',
+                desc: 'Hábitat crítico para las poblaciones silvestres de Guacamaya Roja en México. Enfoque en protección de nidos naturales.',
+                priority: 'ALTA', width: '92%'
+            },
+            chimalapas: {
+                badge: 'GUACAMAYA', title: 'Región de Los Chimalapas',
+                coords: '16.8333° N, 94.6833° W',
+                desc: 'Corredor selvático vital con alta biodiversidad que sirve como refugio para la Guacamaya Roja y especies endémicas.',
+                priority: 'MEDIA-ALTA', width: '78%'
+            },
+            oaxaca_costa: {
+                badge: 'TORTUGA LAÚD', title: 'Playas de Anidación de Oaxaca',
+                coords: '15.7500° N, 96.7600° W',
+                desc: 'Punto clave en el Pacífico mexicano para el desove de la Tortuga Laúd. La Llave 03 muestra alertas de temporada.',
+                priority: 'CRÍTICA', width: '98%'
+            },
+            michoacan: {
+                badge: 'TORTUGA LAÚD', title: 'Costa del Pacífico / Michoacán',
+                coords: '18.1800° N, 102.9800° W',
+                desc: 'Litoral estratégico de anidación y conservación comunitaria contra el saqueo de huevos y contaminación marina.',
+                priority: 'CRÍTICA', width: '96%'
+            }
+        };
+
+        function selectNode(id) {
+            const info = nodeInfo[id];
+            document.getElementById('node-badge').textContent = info.badge;
+            document.getElementById('node-title').textContent = info.title;
+            document.getElementById('node-coords').textContent = info.coords;
+            document.getElementById('node-desc').textContent = info.desc;
+            document.getElementById('node-priority').textContent = info.priority;
+            document.getElementById('node-bar').style.width = info.width;
+        }
+
+        /* 5. Innovation Lab Category Filtering */
+        function filterConcepts(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-pam-emerald', 'text-[#050a0f]', 'border-pam-emerald');
+                btn.classList.add('glass-panel', 'text-slate-300');
+            });
+            event.target.classList.add('bg-pam-emerald', 'text-[#050a0f]', 'border-pam-emerald');
+            event.target.classList.remove('glass-panel', 'text-slate-300');
+
+            document.querySelectorAll('.concept-card').forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
