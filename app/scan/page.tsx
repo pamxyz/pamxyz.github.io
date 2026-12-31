@@ -13,51 +13,152 @@ const supabase = createClient(
 // El orden DEBE coincidir con el orden en que subiste las fotos a targets.mind
 // El orden DEBE coincidir con el orden en que subiste las fotos a targets.mind
 const CUBE_TARGETS = [
-  { code: 'PAM-JAG-001', label: 'Jaguar', slug: 'jaguar'},                      // 0
-  { code: 'PAM-GUA-001', label: 'Guacamaya roja' },              // 1
-  { code: 'PAM-TOR-001', label: 'Tortuga laúd' },                // 2
-  { code: 'PAM-AXO-001', label: 'Ajolote mexicano' },            // 3
-  { code: 'PAM-LOB-001', label: 'Lobo mexicano' },               // 4
-  { code: 'PAM-MON-001', label: 'Mono aullador negro' },         // 5
-  { code: 'PAM-VAQ-001', label: 'Vaquita marina' },              // 6
-  { code: 'PAM-TLA-001', label: 'Tlacuache común' },             // 7
-  { code: 'PAM-COL-001', label: 'Colibrí pico ancho' },          // 8
-  { code: 'PAM-TAP-001', label: 'Tapir centroamericano' },       // 9
-  { code: 'PAM-AGU-001', label: 'Águila arpía' },                // 10
-  { code: 'PAM-TGO-001', label: 'Tortuga golfina' },             // 11
-  { code: 'PAM-COC-001', label: 'Cocodrilo de río' },            // 12
-  { code: 'PAM-COA-001', label: 'Coatí de nariz blanca' },       // 13
-  { code: 'PAM-MAP-001', label: 'Mapache común' },               // 14
-  { code: 'PAM-IGV-001', label: 'Iguana verde' },                // 15
-  { code: 'PAM-CEN-001', label: 'Cenzontle' },                   // 16
-  { code: 'PAM-GAR-001', label: 'Garza blanca' },                // 17
-  { code: 'PAM-ARD-001', label: 'Ardilla gris mexicana' },       // 18
-  { code: 'PAM-ZOP-001', label: 'Zopilote común' },              // 19
-  { code: 'PAM-PEL-001', label: 'Pelícano pardo' },              // 20
-  { code: 'PAM-OCE-001', label: 'Ocelote' },                     // 21
-  { code: 'PAM-MAN-001', label: 'Manatí del Caribe' },           // 22
-  { code: 'PAM-BER-001', label: 'Berrendo peninsular' },         // 23
-  { code: 'PAM-ARE-001', label: 'Águila real' },                 // 24
-  { code: 'PAM-QUE-001', label: 'Quetzal centroamericano' },     // 25
-  { code: 'PAM-TEP-001', label: 'Teporingo' },                   // 26
-  { code: 'PAM-PER-001', label: 'Perrito llanero mexicano' },    // 27
-  { code: 'PAM-COT-001', label: 'Cotorra serrana occidental' },  // 28
-  { code: 'PAM-TCA-001', label: 'Tortuga carey' },               // 29
-  { code: 'PAM-MAR-001', label: 'Mono araña centroamericano' },  // 30
-  { code: 'PAM-OSO-001', label: 'Oso negro mexicano' },          // 31
-  { code: 'PAM-YAG-001', label: 'Yaguarundí' },                  // 32
-  { code: 'PAM-FLA-001', label: 'Flamenco americano' },          // 33
-  { code: 'PAM-TCG-001', label: 'Tortuga caguama' },             // 34
-  { code: 'PAM-PAV-001', label: 'Pavón cornudo' },               // 35
-  { code: 'PAM-BOR-001', label: 'Borrego cimarrón' },            // 36
-  { code: 'PAM-TOT-001', label: 'Totoaba' },                     // 37
-  { code: 'PAM-CON-001', label: 'Cóndor de California' },        // 38
-  { code: 'PAM-BIS-001', label: 'Bisonte americano' },           // 39
-  { code: 'PAM-MAM-001', label: 'Mono aullador de manto' },      // 40
-  { code: 'PAM-GUV-001', label: 'Guacamaya verde' },             // 41
-  { code: 'PAM-TLO-001', label: 'Tortuga lora' },                // 42
-  { code: 'PAM-SAR-001', label: 'Saraguato de manto' },          // 43
-  { code: 'PAM-PEC-001', label: 'Pecarí de labios blancos' },    // 44
+  { code: 'PAM-JAG-001', label: 'Jaguar', slug: 'jaguar' },        // 0
+  { code: 'PAM-GUA-001', label: 'Guacamaya roja' },                // 1
+  { code: 'PAM-TOR-001', label: 'Tortuga laúd' },                  // 2
+  { code: 'PAM-AXO-001', label: 'Ajolote mexicano' },              // 3
+  { code: 'PAM-LOB-001', label: 'Lobo mexicano' },                 // 4
+  { code: 'PAM-MON-001', label: 'Mono aullador negro' },           // 5
+  { code: 'PAM-VAQ-001', label: 'Vaquita marina' },                // 6
+  { code: 'PAM-TLA-001', label: 'Tlacuache común' },               // 7
+  { code: 'PAM-COL-001', label: 'Colibrí pico ancho' },            // 8
+  { code: 'PAM-TAP-001', label: 'Tapir centroamericano' },         // 9
+  { code: 'PAM-AGU-001', label: 'Águila arpía' },                  // 10
+  { code: 'PAM-TGO-001', label: 'Tortuga golfina' },               // 11
+  { code: 'PAM-COC-001', label: 'Cocodrilo de río' },              // 12
+  { code: 'PAM-COA-001', label: 'Coatí de nariz blanca' },         // 13
+  { code: 'PAM-MAP-001', label: 'Mapache común' },                 // 14
+  { code: 'PAM-IGV-001', label: 'Iguana verde' },                  // 15
+  { code: 'PAM-CEN-001', label: 'Cenzontle' },                     // 16
+  { code: 'PAM-GAR-001', label: 'Garza blanca' },                  // 17
+  { code: 'PAM-ARD-001', label: 'Ardilla gris mexicana' },         // 18
+  { code: 'PAM-ZOP-001', label: 'Zopilote común' },                // 19
+  { code: 'PAM-PEL-001', label: 'Pelícano pardo' },                // 20
+  { code: 'PAM-OCE-001', label: 'Ocelote' },                       // 21
+  { code: 'PAM-MAN-001', label: 'Manatí del Caribe' },             // 22
+  { code: 'PAM-BER-001', label: 'Berrendo peninsular' },           // 23
+  { code: 'PAM-ARE-001', label: 'Águila real' },                   // 24
+  { code: 'PAM-QUE-001', label: 'Quetzal centroamericano' },       // 25
+  { code: 'PAM-TEP-001', label: 'Teporingo' },                     // 26
+  { code: 'PAM-PER-001', label: 'Perrito llanero mexicano' },      // 27
+  { code: 'PAM-COT-001', label: 'Cotorra serrana occidental' },    // 28
+  { code: 'PAM-TCA-001', label: 'Tortuga carey' },                 // 29
+  { code: 'PAM-MAR-001', label: 'Mono araña centroamericano' },    // 30
+  { code: 'PAM-OSO-001', label: 'Oso negro mexicano' },            // 31
+  { code: 'PAM-YAG-001', label: 'Yaguarundí' },                    // 32
+  { code: 'PAM-FLA-001', label: 'Flamenco americano' },            // 33
+  { code: 'PAM-TCG-001', label: 'Tortuga caguama' },               // 34
+  { code: 'PAM-PAV-001', label: 'Pavón cornudo' },                 // 35
+  { code: 'PAM-BOR-001', label: 'Borrego cimarrón' },              // 36
+  { code: 'PAM-TOT-001', label: 'Totoaba' },                       // 37
+  { code: 'PAM-CON-001', label: 'Cóndor de California' },          // 38
+  { code: 'PAM-BIS-001', label: 'Bisonte americano' },             // 39
+  { code: 'PAM-MAM-001', label: 'Mono aullador de manto' },        // 40
+  { code: 'PAM-GUV-001', label: 'Guacamaya verde' },               // 41
+  { code: 'PAM-TLO-001', label: 'Tortuga lora' },                  // 42
+  { code: 'PAM-SAR-001', label: 'Saraguato de manto' },            // 43
+  { code: 'PAM-PEC-001', label: 'Pecarí de labios blancos' },      // 44
+  { code: 'PAM-PUM-001', label: 'Puma' },                          // 45
+  { code: 'PAM-TGR-001', label: 'Tigrillo' },                      // 46
+  { code: 'PAM-LIN-001', label: 'Lince rojo' },                    // 47
+  { code: 'PAM-CAC-001', label: 'Cacomixtle norteño' },            // 48
+  { code: 'PAM-MARG-001', label: 'Martucha' },                     // 49
+  { code: 'PAM-TAY-001', label: 'Tayra' },                         // 50
+  { code: 'PAM-GRI-001', label: 'Grisón' },                        // 51
+  { code: 'PAM-NUT-001', label: 'Nutria neotropical' },            // 52
+  { code: 'PAM-ZOG-001', label: 'Zorra gris' },                    // 53
+  { code: 'PAM-ZOR-001', label: 'Zorro del desierto' },            // 54
+  { code: 'PAM-COY-001', label: 'Coyote' },                        // 55
+  { code: 'PAM-ZORH-001', label: 'Zorrillo manchado' },            // 56
+  { code: 'PAM-ARM-001', label: 'Armadillo de nueve bandas' },     // 57
+  { code: 'PAM-OSOQ-001', label: 'Oso hormiguero brazo fuerte' },  // 58
+  { code: 'PAM-PUER-001', label: 'Puercoespín tropical' },         // 59
+  { code: 'PAM-TEP2-001', label: 'Tepezcuintle' },                 // 60
+  { code: 'PAM-AGU2-001', label: 'Agutí centroamericano' },        // 61
+  { code: 'PAM-VCB-001', label: 'Venado cola blanca' },            // 62
+  { code: 'PAM-VEM-001', label: 'Venado bura' },                   // 63
+  { code: 'PAM-TEM-001', label: 'Temazate rojo' },                 // 64
+  { code: 'PAM-PEC2-001', label: 'Pecarí de collar' },             // 65
+  { code: 'PAM-TLA2-001', label: 'Tlacuache cuatro ojos' },        // 66
+  { code: 'PAM-MUR-001', label: 'Murciélago magueyero menor' },    // 67
+  { code: 'PAM-MUR2-001', label: 'Murciélago pescador' },          // 68
+  { code: 'PAM-LOBM-001', label: 'Lobo marino de California' },    // 69
+  { code: 'PAM-BAL-001', label: 'Ballena gris' },                  // 70
+  { code: 'PAM-BAJ-001', label: 'Ballena jorobada' },              // 71
+  { code: 'PAM-BALA-001', label: 'Ballena azul' },                 // 72
+  { code: 'PAM-TIB-001', label: 'Tiburón ballena' },               // 73
+  { code: 'PAM-TIBB-001', label: 'Tiburón blanco' },               // 74
+  { code: 'PAM-MAN2-001', label: 'Mantarraya gigante' },           // 75
+  { code: 'PAM-CMO-001', label: 'Cocodrilo de pantano' },          // 76
+  { code: 'PAM-MON2-001', label: 'Monstruo de Gila' },             // 77
+  { code: 'PAM-IGU2-001', label: 'Iguana espinosa negra' },        // 78
+  { code: 'PAM-CAS-001', label: 'Víbora de cascabel' },            // 79
+  { code: 'PAM-COR-001', label: 'Serpiente coralillo' },           // 80
+  { code: 'PAM-ACH-001', label: 'Achoque de Pátzcuaro' },          // 81
+  { code: 'PAM-RAN-001', label: 'Rana arbórea de ojos rojos' },    // 82
+  { code: 'PAM-TUC-001', label: 'Tucán pico iris' },               // 83
+  { code: 'PAM-HOC-001', label: 'Hocofaisán' },                    // 84
+  { code: 'PAM-GUA2-001', label: 'Guajolote ocelado' },            // 85
+  { code: 'PAM-ZOR2-001', label: 'Zopilote rey' },                 // 86
+  { code: 'PAM-MONA-001', label: 'Mariposa monarca' },             // 87
+
+  // --- Nuevas especies (88 a 143) ---
+  { code: 'PAM-TLAT-001', label: 'Tlacuachín' },                   // 88
+  { code: 'PAM-TLAC-001', label: 'Tlacuache acuático' },           // 89
+  { code: 'PAM-CACA-001', label: 'Cacomixtle tropical' },          // 90
+  { code: 'PAM-TEJ-001', label: 'Tejón mexicano' },                // 91
+  { code: 'PAM-COM-001', label: 'Comadreja de cola larga' },       // 92
+  { code: 'PAM-ZORR-001', label: 'Zorrillo rayado' },              // 93
+  { code: 'PAM-ZORH2-001', label: 'Zorrillo hocico de cerdo' },    // 94
+  { code: 'PAM-OSOH-001', label: 'Oso hormiguero sedoso' },        // 95
+  { code: 'PAM-ARMC-001', label: 'Armadillo de cola desnuda' },    // 96
+  { code: 'PAM-CONJ-001', label: 'Conejo mexicano' },              // 97
+  { code: 'PAM-LIE-001', label: 'Liebre antílope' },               // 98
+  { code: 'PAM-LIE2-001', label: 'Liebre de Tehuantepec' },        // 99
+  { code: 'PAM-TUC2-001', label: 'Tuza mexicana' },                // 100
+  { code: 'PAM-ARD2-001', label: 'Ardilla voladora del sur' },     // 101
+  { code: 'PAM-PER2-001', label: 'Perrito llanero de cola negra' }, // 102
+  { code: 'PAM-MUR3-001', label: 'Murciélago vampiro común' },     // 103
+  { code: 'PAM-MUR4-001', label: 'Murciélago orejón mexicano' },   // 104
+  { code: 'PAM-DEL-001', label: 'Delfín nariz de botella' },       // 105
+  { code: 'PAM-ORCA-001', label: 'Orca' },                         // 106
+  { code: 'PAM-ELEM-001', label: 'Elefante marino del norte' },    // 107
+  { code: 'PAM-FOC-001', label: 'Foca común del Pacífico' },       // 108
+  { code: 'PAM-TIB3-001', label: 'Tiburón martillo' },             // 109
+  { code: 'PAM-TIB4-001', label: 'Tiburón toro' },                 // 110
+  { code: 'PAM-PEZ-001', label: 'Pez sierra' },                    // 111
+  { code: 'PAM-PEZ2-001', label: 'Pez vela' },                     // 112
+  { code: 'PAM-CAB-001', label: 'Caballito de mar del Pacífico' }, // 113
+  { code: 'PAM-TVER-001', label: 'Tortuga verde del Pacífico' },   // 114
+  { code: 'PAM-TCAS-001', label: 'Tortuga casquito' },             // 115
+  { code: 'PAM-TBOL-001', label: 'Tortuga del bolsón' },           // 116
+  { code: 'PAM-CAM-001', label: 'Camaleón cornudo' },              // 117
+  { code: 'PAM-LAG-001', label: 'Lagarto enchaquirado' },          // 118
+  { code: 'PAM-BAS-001', label: 'Basilisco verde' },               // 119
+  { code: 'PAM-IGUM-001', label: 'Iguana marina de Galápagos' },   // 120
+  { code: 'PAM-BOA-001', label: 'Boa constrictor mexicana' },      // 121
+  { code: 'PAM-NAU-001', label: 'Nauyaca real' },                  // 122
+  { code: 'PAM-SAL-001', label: 'Salamandra tigre' },              // 123
+  { code: 'PAM-RAN2-001', label: 'Rana leopardo mexicana' },       // 124
+  { code: 'PAM-SAP-001', label: 'Sapo del desierto sonorense' },   // 125
+  { code: 'PAM-BUP-001', label: 'Búho cornudo' },                  // 126
+  { code: 'PAM-LEC-001', label: 'Lechuza de campanario' },         // 127
+  { code: 'PAM-HAL-001', label: 'Halcón peregrino' },              // 128
+  { code: 'PAM-CAR-001', label: 'Caracara quebrantahuesos' },      // 129
+  { code: 'PAM-ZOPN-001', label: 'Zopilote cabeza roja' },         // 130
+  { code: 'PAM-COL2-001', label: 'Colibrí coqueta crestinegra' },  // 131
+  { code: 'PAM-MOM-001', label: 'Momoto turquesa' },               // 132
+  { code: 'PAM-CARP-001', label: 'Pájaro carpintero imperial' },   // 133
+  { code: 'PAM-LORA-001', label: 'Loro cabeza amarilla' },         // 134
+  { code: 'PAM-PERI-001', label: 'Perico frente naranja' },        // 135
+  { code: 'PAM-CIGA-001', label: 'Cigüeña jabirú' },               // 136
+  { code: 'PAM-ESP-001', label: 'Espátula rosada' },               // 137
+  { code: 'PAM-FRAG-001', label: 'Fragata magnífica' },            // 138
+  { code: 'PAM-ALBA-001', label: 'Albatros de Laysan' },           // 139
+  { code: 'PAM-CORA-001', label: 'Correcaminos norteño' },         // 140
+  { code: 'PAM-CAL-001', label: 'Calandria de fuego' },            // 141
+  { code: 'PAM-MAR2-001', label: 'Mariposa morfo azul' },          // 142
+  { code: 'PAM-ESCA-001', label: 'Escarabajo rinoceronte' },       // 143
 ];
 
 export default function ScanPage() {
